@@ -1,9 +1,42 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>MarmoVocal</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f7f9fd">
+<title>MarmoVocal — Marmoset vocalizations</title>
+<link rel="icon" href="mark.svg">
+<link rel="stylesheet" href="style.css">
 </head>
-<body></body>
-</html>
+<body>
+<header><div class="wrap head">
+<a class="brand" href="#explorer"><img src="mark.svg" alt="">MarmoVocal</a>
+<nav></nav><button id="language"></button>
+</div></header>
+<main class="wrap">
+<section id="explorer">
+<div class="intro"><div id="title"></div><div id="player"></div></div>
+<div class="controls">
+<div id="tasks" class="switch"></div>
+<div id="tools"></div>
+</div>
+<div id="settings" hidden></div>
+<div id="charts"></div>
+<div id="keys" role="group"></div>
+<div id="group" aria-live="polite" hidden></div>
+<div id="tipline"></div>
+</section>
+<section id="duration" class="more"></section>
+<section id="adjusted" class="more"></section>
+<section id="benchmarks" class="more"></section>
+<section id="library" class="more"></section>
+<section id="methods" class="more"></section>
+<footer></footer></main>
+<div id="tooltip" hidden></div>
+<audio id="sound" preload="none"></audio>
+<script src="data/index.js"></script>
+<script src="data/map0.js"></script><script src="data/map1.js"></script><script src="data/map2.js"></script><script src="data/map3.js"></script>
+<script src="data/map4.js"></script><script src="data/map5.js"></script><script src="data/map6.js"></script>
+<script src="duration.js"></script>
+<script src="app.js"></script>
+</body></html>
