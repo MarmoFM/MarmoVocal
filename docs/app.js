@@ -72,7 +72,7 @@ sound.onended=()=>{playing=-1;refreshAudio()};
 function header(){
  document.documentElement.lang=zh?'zh-CN':'en';
  document.title=tr('MarmoVocal — Marmoset vocalizations','MarmoVocal — 狨猴叫声探索');
- $('nav').innerHTML=['explorer','duration','adjusted','benchmarks','library','methods'].map((s,i)=>'<a href="#'+s+'">'+[tr('Explorer','交互探索'),tr('Duration','时长分析'),tr('Adjusted UMAP','调整后 UMAP'),tr('Benchmarks','模型对比'),tr('Call library','叫声库'),tr('Methods','评估方法')][i]+'</a>').join('');
+ $('nav').innerHTML=['explorer','duration','adjusted','benchmarks','library','methods'].map((s,i)=>'<a href="#'+s+'">'+[tr('Representations','原始表征'),tr('Duration Analysis','时长影响分析'),tr('Adjusted Representations','调整后表征'),tr('Benchmarks','模型对比'),tr('Call Library','叫声示例库'),tr('Methods','评估方法')][i]+'</a>').join('');
  $('#language').innerHTML=icon('world')+tr('中文','English');
  $('#title').innerHTML='<h1>'+tr('Marmoset vocalizations','狨猴叫声探索')+'</h1><p>'+tr('9,405 recordings<i></i>10 call types<i></i>8 individuals','9,405 条录音<i></i>10 种叫声<i></i>8 只狨猴')+'</p>';
  $('footer').innerHTML='<span>MarmoFM &nbsp; / &nbsp; MarmoVocal</span><a href="#explorer">'+tr('Back to explorer','返回交互探索')+icon('up')+'</a>';
