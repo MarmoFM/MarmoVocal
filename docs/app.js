@@ -314,7 +314,12 @@ function activeNav(){
  if(scrollY>0&&window.scrollY+innerHeight>=document.body.scrollHeight-2)active=links.at(-1);
  links.forEach(a=>a.classList.toggle('active',a===active))
 }
-function all(){header();tools();charts();durationSection();residualSection();benchmarks();library();methods();activeNav()}
+function all(){
+ header();tools();charts();durationSection();residualSection();benchmarks();library();methods();
+ // Keep the illustration out of the first viewport until the plots occupy their space.
+ $('#shortcut').hidden=false;
+ activeNav()
+}
 function locate(k){
  activeClip=k;filter=-1;pinned=clips[k].id;hover=-1;resetZoom();keys();paint();player();pinExample(pinned);$('#adjusted').scrollIntoView({block:'start'})
 }

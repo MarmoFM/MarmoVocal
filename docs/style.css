@@ -1,4 +1,4 @@
-@font-face{font-family:Vocal;src:url(fonts/Ubuntu-R.ttf)}@font-face{font-family:Vocal;src:url(fonts/Ubuntu-M.ttf);font-weight:500 600}@font-face{font-family:Vocal;src:url(fonts/Ubuntu-B.ttf);font-weight:700}
+@font-face{font-family:Vocal;font-display:swap;src:url(fonts/Ubuntu-R.ttf)}@font-face{font-family:Vocal;font-display:swap;src:url(fonts/Ubuntu-M.ttf);font-weight:500 600}@font-face{font-family:Vocal;font-display:swap;src:url(fonts/Ubuntu-B.ttf);font-weight:700}
 :root{--paper:#f6f8fc;--ink:#17243e;--soft:#596983;--hair:#dce3ef;--blue:#354fd1;--light:#e9eeff;--green:#067970;--radius:15px}
 *{box-sizing:border-box}
 body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.5 Vocal,"Noto Sans CJK SC",sans-serif;font-variant-numeric:tabular-nums}
@@ -291,3 +291,7 @@ th,td{font-size:13px;padding:7px 10px}
 #shortcut{padding:15px}.durationLegend{gap:6px}
 #supplement .more{padding-top:28px}.intro{padding-top:23px}
 }
+
+#player:empty,#language:empty{display:none}
+#mapStatus{display:flex;align-items:center;gap:10px;padding:16px 0}
+#mapStatus::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--blue)}

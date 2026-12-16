@@ -6,7 +6,8 @@
 <meta name="theme-color" content="#f7f9fd">
 <title>Marmoset Vocalization Foundation Models | MarmoVocal</title>
 <link rel="icon" href="mark.svg">
-<link rel="stylesheet" href="style.css?v=076e6759ea91">
+<link rel="stylesheet" href="style.css?v=6478d46f1d7b">
+<noscript><style>#mapStatus span{display:none}</style></noscript>
 </head>
 <body>
 <header><div class="wrap head">
@@ -15,12 +16,18 @@
 </div></header>
 <main class="wrap">
 <section id="overview">
-<div class="intro"><div id="title"></div><div id="player"></div></div>
-<div id="adjusted" class="more"></div>
+<div class="intro"><div id="title">
+<h1>Marmoset Vocalization Foundation Models</h1>
+<p>9,405 recordings<i></i>10 call types<i></i>8 individuals <a href="https://doi.org/10.1121/1.4934268" target="_blank" rel="noopener noreferrer">(Agamaite et al. 2015)</a></p>
+</div><div id="player"></div></div>
+<div id="adjusted" class="more">
+<h2>UMAP after removing the duration trend</h2>
+<p id="mapStatus" role="status"><span>Loading UMAP data…</span><noscript>Enable JavaScript to view the interactive maps.</noscript></p>
+</div>
 </section>
 <section id="distributions" class="more"></section>
-<details id="shortcut" class="surface" open>
-<summary></summary><div class="aside"><img src="snow-example.png" width="739" height="415" alt="A dog in snow, with two masked backgrounds"><div id="explain"></div></div>
+<details id="shortcut" class="surface" open hidden>
+<summary></summary><div class="aside"><img loading="lazy" decoding="async" fetchpriority="low" src="snow-example.png" width="739" height="415" alt="A dog in snow, with two masked backgrounds"><div id="explain"></div></div>
 </details>
 <section id="matched" class="more"></section>
 <section id="duration" class="more"></section>
@@ -51,5 +58,9 @@
 <script src="data/durations.js?v=65f12a40d4e1"></script>
 <script src="duration.js?v=3f0be96f97c6"></script>
 <script src="distributions.js?v=f7988c700be4"></script>
-<script src="app.js?v=2f137347d9f6"></script>
+<script src="app.js?v=98728470623d"></script>
+<script>
+const mapStatus=document.getElementById('mapStatus');
+if (mapStatus) mapStatus.textContent='UMAP data could not be loaded. Please reload the page.';
+</script>
 </body></html>
