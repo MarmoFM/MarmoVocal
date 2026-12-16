@@ -13,8 +13,7 @@ function metricHelp(individual,heads){
  ];
  return '<div class="surface metricHelp">'+heads.map((h,i)=>fold(tr('What does “'+h+'” measure?',h+' 是如何计算的？'),notes[i])).join('')+'</div>'
 }
-db.analysis.matched.push(durations.far);
-let ruleIndex=3,sortColumn=0,descending=true,focusRow=null;
+let ruleIndex=0,sortColumn=0,descending=true,focusRow=null;
 const modelLabel=(m,l)=>'<b>'+m.name+'</b><small class="training">'+training(m)+'</small><small>'+m.hz+' kHz · '+m.layers[l]+'</small>';
 function durationSection(){
  const f=db.analysis,ms=choices();
@@ -35,7 +34,7 @@ function durationSection(){
 }
 function matchedTable(){
  const block=db.analysis.matched[ruleIndex],ms=choices();
- const tabs=[tr('Ratio ≤ 1.10','时长比 ≤ 1.10'),tr('Ratio ≤ 1.05','时长比 ≤ 1.05'),tr('≤ 1.10 + same frames','≤ 1.10 且同帧'),tr('Ratio ≥ 1.50','时长比 ≥ 1.50')];
+ const tabs=[tr('Ratio ≤ 1.10','时长比 ≤ 1.10'),tr('Ratio ≤ 1.05','时长比 ≤ 1.05'),tr('≤ 1.10 + same frames','≤ 1.10 且同帧')];
  const ordered=block.rows.map((row,id)=>({row,id})).sort((a,b)=>(descending?-1:1)*(a.row.scores[sortColumn]-b.row.scores[sortColumn]));
  const averages=ms.map((_,i)=>block.rows.reduce((a,b)=>a+b.scores[i],0)/block.rows.length);
  const medians=ms.map((_,i)=>{
@@ -50,7 +49,7 @@ function matchedTable(){
  }).join('');
  const head=ms.map((m,i)=>'<th scope="col" aria-sort="'+(sortColumn!==i?'none':descending?'descending':'ascending')+'"><button data-sort="'+i+'">'+modelLabel(m,3)+(sortColumn===i?icon(descending?'down':'up'):'')+'</button></th>').join('');
  const body=ordered.map(({row,id})=>'<tr class="'+(focusRow===row?'chosen':'')+'"><th scope="row"><button data-pick="'+id+'" aria-pressed="'+(focusRow===row)+'">'+row.pair.join(' / ')+'</button></th><td>'+fmt(row.n)+'</td><td>'+row.animals+'</td>'+values(row.scores)+'</tr>').join('');
- $('#matched').innerHTML='<div class="barhead"><h2>'+(ruleIndex===3?tr('Different calls, same individual, different durations','同一个体内，比较时长不同的叫声'):tr('Different calls, same individual, similar durations','同一个体内，比较时长相近的叫声'))+'</h2>'+tog('extras',variants(),extras)+'</div><div class="switch rules">'+[3,0,1,2].map(i=>'<button data-rule="'+i+'" aria-pressed="'+(ruleIndex===i)+'">'+tabs[i]+'</button>').join('')+'</div>'+
+ $('#matched').innerHTML='<div class="barhead"><h2>'+tr('Different calls, same individual, similar durations','同一个体内，比较时长相近的不同叫声')+'</h2>'+tog('extras',variants(),extras)+'</div><div class="switch rules">'+tabs.map((tab,i)=>'<button data-rule="'+i+'" aria-pressed="'+(ruleIndex===i)+'">'+tab+'</button>').join('')+'</div>'+
  '<p>'+tr(block.rows.length+' of 45 type pairs qualify. '+fmt(block.n)+' matches use '+fmt(block.unique)+' distinct recordings. The median duration difference is '+block.median.toFixed(2)+'%.','45 组类别对中有 '+block.rows.length+' 组达标。共匹配 '+fmt(block.n)+' 对，涉及 '+fmt(block.unique)+' 条不同录音，中位时长差为 '+block.median.toFixed(2)+'%。')+'</p>'+
  '<div class="surface matrix"><div class="matrixInfo">'+tr('Two-type R² in the original feature space','原始高维空间的二类 R²')+'<small>'+tr('Sort by a model or select a pair to locate its matched recordings in the maps above.','点模型名排序，点类别对在上方投影中定位实际匹配的录音。')+'</small></div>'+
  '<div class="scrollTable" tabindex="0"><table><thead><tr><th scope="col">'+tr('Call types','类别对')+'</th><th scope="col">'+tr('Matches','配对数')+'</th><th scope="col">'+tr('Animals','动物数')+'</th>'+head+'</tr></thead>'+
