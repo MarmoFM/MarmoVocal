@@ -21,6 +21,10 @@ const colors=['#ba4e37','#9b6915','#2172d3','#00a18a','#884cc6','#ee436b','#6a40
 const animalColors=['#4361d8','#eb6757','#169989','#ae55b4','#db8a15','#7152aa','#168eb8','#ad384f'];
 const timeColors=['#422363','#42528d','#257d98','#1da585','#87c74c','#debb15'];
 const N=db.types.length, {models,calls,clips}=db, fmt=n=>n.toLocaleString('en-US'), pct=n=>(100*n).toFixed(2)+'%', secs=id=>(db.ms[id]/1000).toFixed(3)+' s';
+const trainingData=[['Marmoset','狨猴',182],['Human','人声',960],['Animal','动物',360],['Bird','鸟类',2400]];
+models.forEach((m,i)=>{m.training=trainingData[i<4?i:i-3];if(m.name==='HuBERT')m.name='Speech-HuBERT'});
+const training=m=>'('+tr(m.training[0]+' '+m.training[2]+'h',m.training[1]+' '+m.training[2]+' 小时')+')';
+const fullName=m=>m.name+' '+training(m);
 const raw=maps.map(x=>new Int16Array(Uint8Array.from(atob(x),c=>c.charCodeAt(0)).buffer));
 maps.length=0;
 const durationBins=db.ms.map(v=>[100,250,500,1000,1500,Infinity].findIndex(c=>v<c));
@@ -59,11 +63,18 @@ function player(){
 function refreshAudio(){
  $$('button.play').forEach(el=>{const k=+el.dataset.act.slice(4);if((k===playing)!==el.classList.contains('playing')){const focused=document.activeElement===el;const holder=el.parentElement;el.outerHTML=playButton(k);if(focused)holder.querySelector('.play').focus({preventScroll:true})}})
 }
+function pinExample(id){
+ if(!adj.highlighted(id)){
+  if(focusRow){focusRow=null;adj.mask=null;matchedTable()}
+  adj.filter=-1;adjLegend();adj.panels.forEach(p=>p.sig=null)
+ }
+ adj.pinned=id;adj.hover=-1;adj.resetZoom();adjEngine.paint()
+}
 function play(k){
  if(k===playing){sound.pause();playing=-1;refreshAudio();return}
  sound.pause();activeClip=k;playing=k;
  sound.src='audio/'+clips[k].file;
- let id=clips[k].id;
+ let id=clips[k].id;pinExample(id);
  if(!highlighted(id))filter=-1;
  pinned=id;hover=-1;resetZoom();keys();paint();player();refreshAudio();
  sound.play().catch(e=>{if(e.name!=='AbortError'){playing=-1;refreshAudio();$('#tipline').textContent=tr('Audio could not be played.','音频播放失败。')}})
@@ -71,11 +82,17 @@ function play(k){
 sound.onended=()=>{playing=-1;refreshAudio()};
 function header(){
  document.documentElement.lang=zh?'zh-CN':'en';
- document.title=tr('MarmoVocal — Marmoset vocalizations','MarmoVocal — 狨猴叫声探索');
- $('nav').innerHTML=['explorer','duration','adjusted','benchmarks','library','methods'].map((s,i)=>'<a href="#'+s+'">'+[tr('Representations','原始表征'),tr('Duration Analysis','时长影响分析'),tr('Adjusted Representations','调整后表征'),tr('Benchmarks','模型对比'),tr('Call Library','叫声示例库'),tr('Methods','评估方法')][i]+'</a>').join('');
+ const title=tr('Marmoset Vocalization Foundation Models','狨猴叫声基础模型');
+ document.title=title+' | MarmoVocal';
+ const sections=['overview','distributions','benchmarks','supplement'];
+ const labels=[tr('Explore','探索'),tr('Duration','时长分析'),tr('Benchmarks','模型评估'),tr('Supplement','补充材料')];
+ $('nav').innerHTML=sections.map((s,i)=>'<a href="#'+s+'">'+labels[i]+'</a>').join('');
  $('#language').innerHTML=icon('world')+tr('中文','English');
- $('#title').innerHTML='<h1>'+tr('Marmoset vocalizations','狨猴叫声探索')+'</h1><p>'+tr('9,405 recordings<i></i>10 call types<i></i>8 individuals','9,405 条录音<i></i>10 种叫声<i></i>8 只狨猴')+'</p>';
- $('footer').innerHTML='<span>MarmoFM &nbsp; / &nbsp; MarmoVocal</span><a href="#explorer">'+tr('Back to explorer','返回交互探索')+icon('up')+'</a>';
+ $('#title').innerHTML='<h1>'+title+'</h1><p>'+tr('9,405 recordings<i></i>10 call types<i></i>8 individuals','9,405 条录音<i></i>10 种叫声<i></i>8 只狨猴')+' <a href="https://doi.org/10.1121/1.4934268" target="_blank" rel="noopener noreferrer">(Agamaite et al. 2015)</a></p>';
+ $('#suppTitle').innerHTML='<h2>'+tr('Supplementary material','补充材料')+'</h2><div class="jump">'+['library','methods','explorer'].map((id,i)=>'<a href="#'+id+'">'+[tr('Call library','叫声示例库'),tr('Methods','评估方法'),tr('Original UMAP','原始 UMAP')][i]+'</a>').join('')+'</div>';
+ $('#origTitle').innerHTML='<h2>'+tr('Original UMAP','原始 UMAP')+'</h2>';
+ $('footer').innerHTML='<span>MarmoFM &nbsp; / &nbsp; MarmoVocal</span><a href="#overview">'+tr('Back to top','返回顶部')+icon('up')+'</a>';
+ distributions();
  player()
 }
 function tools(){
@@ -109,9 +126,9 @@ function charts(){
  const stage=$('#charts');stage.className=pair?'':'single';
  stage.innerHTML=selected.slice(0,pair?2:1).map((id,i)=>{
   const m=models[id], row=m.views[view()][seed],index=row[0],scores=row[color+1];
-  const label=names()[task]+' · '+m.name+' '+m.hz+' kHz · '+m.layers[task];
+  const label=names()[task]+' · '+fullName(m)+' '+m.hz+' kHz · '+m.layers[task];
   panels.push({coords:raw[id].subarray(index*2*N,(index+1)*2*N),scores,label});
-  return '<article class="panel"><div class="plotHead">'+opt('model'+i,tr('Model ','模型 ')+(i+1),choices().map(d=>d.name+' '+d.hz+' kHz'),id,m.name)+'<small>'+m.hz+' kHz &nbsp;·&nbsp; '+m.layers[task]+'</small><div class="zoom">'+btn('minus'+i,'minus',tr('Zoom out','缩小'))+btn('plus'+i,'plus',tr('Zoom in','放大'))+btn('fit'+i,'fit',tr('Reset view','复位'))+'</div></div><div class="graph"><canvas tabindex="0" aria-label="'+label+' UMAP"></canvas><span class="chip">UMAP · '+seed+(!task&&mode!=='raw'?' · '+tr('Adjusted','已调整时长'):'')+'</span><button class="pin" hidden data-act="unpin"></button></div><div class="stats" aria-live="polite">'+scoresHTML(scores)+'</div></article>'
+  return '<article class="panel"><div class="plotHead">'+opt('model'+i,tr('Model ','模型 ')+(i+1),choices().map(d=>fullName(d)+' '+d.hz+' kHz'),id,'<span>'+m.name+'<small class="training">'+training(m)+'</small></span>')+'<small>'+m.hz+' kHz &nbsp;·&nbsp; '+m.layers[task]+'</small><div class="zoom">'+btn('minus'+i,'minus',tr('Zoom out','缩小'))+btn('plus'+i,'plus',tr('Zoom in','放大'))+btn('fit'+i,'fit',tr('Reset view','复位'))+'</div></div><div class="graph"><canvas tabindex="0" aria-label="'+label+' UMAP"></canvas><span class="chip">UMAP · '+seed+(!task&&mode!=='raw'?' · '+tr('Adjusted','已调整时长'):'')+'</span><button class="pin" hidden data-act="unpin"></button></div><div class="stats" aria-live="polite">'+scoresHTML(scores)+'</div></article>'
  }).join('');
  $$('#charts canvas').forEach((c,i)=>{panels[i].canvas=c;bind(c,i);observer.observe(c)});
  keys();paint()
@@ -242,7 +259,7 @@ function benchmarks(){
  const fields=task?['animal_balanced','animal_R2','same_animal15']:['R2','adjusted','top1','match_R2'];
  const heads=task?[tr('R² · equal individuals','个体等权 R²'),tr('R² · equal recordings','录音等权 R²'),tr('Same individual @15','高维同个体近邻占比')]:[tr('Call type R²','高维叫声 R²'),tr('Duration-adjusted R²','时长调整后 R²'),tr('Cross-individual retrieval','跨个体检索命中率'),tr('Matched-duration R²','相近时长二类 R²')];
  const options=choices(),max=fields.map(k=>Math.max(...options.map(m=>m.metrics[k])));
- const table=options.map((m,id)=>'<div class="compare"><div><a href="#explorer" data-show="'+id+'" title="'+tr('View in explorer','查看投影')+'">'+m.name+'</a><small>'+m.hz+' kHz</small></div>'+fields.map((key,j)=>{
+ const table=options.map((m,id)=>'<div class="compare"><div><a href="#explorer" data-show="'+id+'" title="'+tr('View in explorer','查看投影')+'">'+m.name+'</a><small class="training">'+training(m)+'</small><small>'+m.hz+' kHz</small></div>'+fields.map((key,j)=>{
   const v=m.metrics[key],layer=m.layers[task?1:[0,0,2,3][j]];
   return '<div class="'+(v===max[j]?'best':'')+'"><label>'+heads[j]+'</label><strong>'+pct(v)+'</strong><small>'+layer+'</small><i style="--value:'+v*100+'%"></i></div>'
  }).join('')+'</div>').join('');
@@ -299,7 +316,7 @@ function activeNav(){
 }
 function all(){header();tools();charts();durationSection();residualSection();benchmarks();library();methods();activeNav()}
 function locate(k){
- activeClip=k;filter=-1;pinned=clips[k].id;hover=-1;resetZoom();keys();paint();player();$('#charts').scrollIntoView({block:'center'})
+ activeClip=k;filter=-1;pinned=clips[k].id;hover=-1;resetZoom();keys();paint();player();pinExample(pinned);$('#adjusted').scrollIntoView({block:'start'})
 }
 $('#language').onclick=()=>{zh=!zh;all()};
 window.addEventListener('scroll',activeNav,{passive:true});
